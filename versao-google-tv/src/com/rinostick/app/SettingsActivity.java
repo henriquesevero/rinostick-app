@@ -244,7 +244,7 @@ public class SettingsActivity extends Activity {
             Ui.prefs(this).edit().putBoolean("sounds", !Ui.soundsOn(this)).apply();
             refresh();
         });
-        row("screensaver", Glyph.Kind.TV, "Protetor de tela", Device.ourScreensaverActive(this) ? "Aurora" : "Padrão da TV", false, () -> {
+        row("screensaver", Glyph.Kind.TV, "Protetor de tela", Device.ourScreensaverActive(this) ? "RinoStick" : "Padrão da TV", false, () -> {
             boolean ours = !Device.ourScreensaverActive(this);
             if (Device.setOurScreensaver(this, ours)) {
                 Ui.prefs(this).edit().putBoolean("ssWanted", ours).apply();
@@ -253,6 +253,7 @@ public class SettingsActivity extends Activity {
             }
             refresh();
         });
+        row("photos", Glyph.Kind.TV, "Imagens do protetor", Photos.modeLabel(this), false, this::photosMenu);
         row("weather", Glyph.Kind.PARTLY, "Clima", weatherValue(), false, this::weatherMenu);
         String nm = Device.firstName(this);
         row("name", Glyph.Kind.APPEARANCE, "Seu nome", nm.isEmpty() ? "Sem nome na saudação" : nm, false, () ->
@@ -369,5 +370,80 @@ public class SettingsActivity extends Activity {
             Ui.prefs(this).edit().putStringSet("hidden", hidden).apply();
             refresh();
         });
+    }
+
+    // ------------------------------------------------------------------ fotos do protetor
+
+    void photosMenu() {
+        int n = Photos.mine(this).size();
+        String m = Photos.mode(this);
+        final String[] items = {
+                ("nyc".equals(m) ? "✓ " : "") + "Nova York",
+                ("mine".equals(m) ? "✓ " : "") + "Minhas fotos" + (n > 0 ? " (" + n + ")" : ""),
+                ("aurora".equals(m) ? "✓ " : "") + "Aurora (animação)",
+                "Enviar fotos do celular…",
+                "Ver o protetor agora",
+                n > 0 ? "!Apagar minhas fotos" : "Créditos das fotos",
+                n > 0 ? "Créditos das fotos" : null,
+        };
+        List<String> l = new ArrayList<>();
+        for (String it : items) if (it != null) l.add(it);
+        Ui.menu(this, "Imagens do protetor de tela", l.toArray(new String[0]), i -> {
+            String pick = l.get(i).replace("✓ ", "");
+            if (pick.startsWith("Nova York")) { Photos.setMode(this, "nyc"); refresh(); }
+            else if (pick.startsWith("Minhas fotos")) {
+                Photos.setMode(this, "mine");
+                refresh();
+                if (Photos.mine(this).isEmpty()) uploadPhotos();
+            }
+            else if (pick.startsWith("Aurora")) { Photos.setMode(this, "aurora"); refresh(); }
+            else if (pick.startsWith("Enviar")) uploadPhotos();
+            else if (pick.startsWith("Ver")) previewScreensaver();
+            else if (pick.startsWith("!Apagar")) {
+                Ui.menu(this, "Apagar as " + Photos.mine(this).size() + " fotos enviadas?", new String[]{"!Apagar", "Cancelar"}, k -> {
+                    if (k == 0) { Photos.deleteAll(this); refresh(); }
+                });
+            }
+            else if (pick.startsWith("Créditos")) Ui.menu(this, Photos.CREDITS, new String[]{"OK"}, k -> { });
+        });
+    }
+
+    /** Liga o servidor de fotos enquanto a janela estiver aberta. */
+    void uploadPhotos() {
+        final PhotoServer srv = new PhotoServer(this, () -> runOnUiThread(this::refresh));
+        String url = srv.start();
+        if (url == null) {
+            Ui.menu(this, "A TV não está conectada à rede (ou a porta está ocupada). Confira o Wi‑Fi e tente de novo.",
+                    new String[]{"OK"}, k -> { });
+            return;
+        }
+        android.app.Dialog d = Ui.menu(this, "Enviar fotos para a TV\n\n"
+                        + "No celular ou no computador, conectado ao mesmo Wi‑Fi da TV, abra no navegador:\n\n"
+                        + url + "\n\n"
+                        + "Escolha as fotos; elas aparecem aqui na hora. Deixe esta janela aberta enquanto envia.",
+                new String[]{"Concluído"}, k -> { });
+        d.setOnDismissListener(x -> {
+            srv.stop();
+            if (!Photos.mine(this).isEmpty() && !"aurora".equals(Photos.mode(this))) Photos.setMode(this, "mine");
+            refresh();
+        });
+    }
+
+    /** Mostra o protetor de fotos agora, em tela cheia; qualquer tecla fecha. */
+    void previewScreensaver() {
+        if ("aurora".equals(Photos.mode(this))) {
+            Toast.makeText(this, "A prévia é só para as fotos. Escolha Nova York ou Minhas fotos.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        final android.app.Dialog d = Ui.fullDialog(this);
+        final PhotoShowView v = new PhotoShowView(this);
+        d.setContentView(v);
+        d.setOnKeyListener((di, k, e) -> {
+            if (e.getAction() == KeyEvent.ACTION_UP) di.dismiss();
+            return true;
+        });
+        d.setOnDismissListener(x -> v.release());
+        d.show();
+        v.start();
     }
 }

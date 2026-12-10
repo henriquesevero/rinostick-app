@@ -24,7 +24,7 @@ import android.widget.TextView;
 import java.util.List;
 
 /**
- * "Tocando agora" discreto no topo: capa, música, artista, ⏯ e ⏭.
+ * "Tocando agora" no centro do espaço livre: capa grande, música, artista, ⏯ ⏭ ✕.
  * Lê as sessões de mídia ativas (Spotify etc.) via NowPlayingListener.
  * Some sozinho quando nada está tocando.
  */
@@ -43,6 +43,8 @@ class NowPlayingView extends LinearLayout {
 
     MediaController controller;
     boolean started, shown;
+    /** Avisado quando o cartão aparece/some (a tela inicial esconde o relógio grande). */
+    java.util.function.Consumer<Boolean> onShown;
 
     final MediaController.Callback cb = new MediaController.Callback() {
         @Override public void onMetadataChanged(MediaMetadata m) { refresh(); }
@@ -64,7 +66,6 @@ class NowPlayingView extends LinearLayout {
         setClipToPadding(false);
         int pad = (int) Ui.px(12);
         setPadding(pad, pad, pad, pad);
-        setBackground(Ui.round(dark ? 0x1AFFFFFF : 0x12000000, Ui.px(34)));
         setVisibility(GONE);
         setAlpha(0f);
 
@@ -74,37 +75,38 @@ class NowPlayingView extends LinearLayout {
         info.setGravity(Gravity.CENTER_VERTICAL);
         info.setFocusable(true);
         info.setClickable(true);
-        info.setPadding(pad / 2, pad / 2, (int) Ui.px(20), pad / 2);
-        final GradientDrawable infoBg = Ui.round(0x00000000, Ui.px(24));
+        info.setPadding(pad, pad, (int) Ui.px(30), pad);
+        final GradientDrawable infoBg = Ui.round(0x00000000, Ui.px(30));
         info.setBackground(infoBg);
 
         art = new ImageView(a);
         art.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        final float ar = Ui.px(12);
+        final float ar = Ui.px(18);
         art.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View v, Outline o) {
                 o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), ar);
             }
         });
         art.setClipToOutline(true);
-        int as = (int) Ui.px(84);
+        art.setElevation(Ui.px(16));
+        int as = (int) Ui.px(200);
         info.addView(art, new LayoutParams(as, as));
 
         LinearLayout texts = new LinearLayout(a);
         texts.setOrientation(VERTICAL);
-        title = Ui.text(a, Ui.px(29), Ui.semibold, Ui.text(dark));
+        title = Ui.text(a, Ui.px(46), Ui.semibold, Ui.text(dark));
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
-        title.setMaxWidth((int) Ui.px(460));
+        title.setMaxWidth((int) Ui.px(640));
         texts.addView(title);
-        artist = Ui.text(a, Ui.px(23), Ui.regular, Ui.text2(dark));
+        artist = Ui.text(a, Ui.px(30), Ui.regular, Ui.text2(dark));
         artist.setSingleLine(true);
         artist.setEllipsize(TextUtils.TruncateAt.END);
-        artist.setMaxWidth((int) Ui.px(460));
-        artist.setPadding(0, (int) Ui.px(4), 0, 0);
+        artist.setMaxWidth((int) Ui.px(640));
+        artist.setPadding(0, (int) Ui.px(8), 0, 0);
         texts.addView(artist);
         LayoutParams tl = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
-        tl.leftMargin = (int) Ui.px(20);
+        tl.leftMargin = (int) Ui.px(36);
         info.addView(texts, tl);
 
         info.setOnFocusChangeListener((v, has) -> {
@@ -156,7 +158,7 @@ class NowPlayingView extends LinearLayout {
         b.setBackground(bg);
         ImageView iv = new ImageView(act);
         iv.setImageDrawable(g);
-        int is = (int) Ui.px(30);
+        int is = (int) Ui.px(34);
         b.addView(iv, new FrameLayout.LayoutParams(is, is, Gravity.CENTER));
         b.setOnFocusChangeListener((v, has) -> {
             bg.setColor(has ? Ui.focusBg(dark) : 0x00000000);
@@ -169,7 +171,7 @@ class NowPlayingView extends LinearLayout {
             Ui.select(act);
             action.run();
         });
-        int sz = (int) Ui.px(74);
+        int sz = (int) Ui.px(84);
         LayoutParams lp = new LayoutParams(sz, sz);
         lp.leftMargin = (int) Ui.px(4);
         b.setLayoutParams(lp);
@@ -280,6 +282,7 @@ class NowPlayingView extends LinearLayout {
     void setShown(boolean show) {
         if (show == shown) return;
         shown = show;
+        if (onShown != null) onShown.accept(show);
         animate().cancel();
         if (show) {
             setVisibility(VISIBLE);

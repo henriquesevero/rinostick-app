@@ -39,10 +39,10 @@ Tela inicial (launcher) minimalista no estilo **Apple TV / tvOS** para **Google 
 - Sem as fileiras de recomendações: mostra só os apps instalados, numa grade de **5 por linha** (ícones de 308 px, como no Apple TV; até a v1.5 eram 6 de 256 px).
 - A primeira fileira fica dentro de um "dock" de vidro.
 - Fundo: papel de parede estilo Apple TV (manchas de cor vivas e desfocadas, fixo; padrão desde a v1.7) ou a cor desfocada do app em foco (Ajustes → Fundo, pref `bg` = `apple`/`app`).
-- Saudação com o nome escolhido em Ajustes, relógio, data e clima.
-- Cartão "Tocando agora" (Spotify etc.).
+- Saudação com o nome escolhido em Ajustes, no topo à esquerda; **relógio grande no centro** do espaço livre, com data e clima numa linha abaixo (v1.8).
+- Cartão "Tocando agora" (Spotify etc.): quando aparece, ocupa o lugar do relógio grande (capa de 200 px).
 - Painel lateral único de Ajustes.
-- Protetor de tela próprio ("Aurora").
+- Protetor de tela próprio: **fotos de Nova York** (padrão desde a v1.8), fotos enviadas pelo usuário (pelo celular, na rede local) ou a "Aurora" animada.
 - Sons suaves de navegação.
 
 Pacote Java / ID do app: `com.rinostick.app` (mudou na v1.1; **não mudar de novo**: trocar o ID faz o Fire TV ver um app novo, sem atualizar o antigo) · Nome do app: **RinoStick** (já se chamou "Início" e "RinoFire") · Repositório: `~/Documents/2 - workspace/rinostick-app` → GitHub `henriquesevero/rinostick-app`, pasta `versao-google-tv/`.
@@ -96,7 +96,10 @@ O `build.sh install` e os instaladores do kit (`dist/kit-de-instalacao/instalar-
 | `AdbSelf.java` | Cliente ADB mínimo que conecta no adbd do **próprio** aparelho (127.0.0.1:5555, chave RSA própria em `files/adbkey`). No Google TV funciona (testado no emulador); no Fire OS 8.1.x atual, não |
 | `Setup.java` | Assistente "Configurar o RinoStick": via `AdbSelf`, faz o `pm grant`, liga a acessibilidade e o ouvinte de notificações e, opcionalmente, a limpeza (backup em prefs `cleanBackup`/`cleanDisabled`). Abre sozinho se faltar permissão; também fica em Ajustes → Fire TV |
 | `Updater.java` | **Atualização pelo próprio app** (desde a v1.5). Uma vez por dia (`MainActivity.onResume`) consulta `api.github.com/repos/henriquesevero/rinostick-app/releases/latest`; se `tag_name` (sem o "v") for maior que o `versionName`, mostra aviso na dica da tela inicial e o item "Atualização disponível" em Ajustes. Ao escolher: pede a permissão "instalar apps desconhecidos" para o RinoStick na 1ª vez (`ACTION_MANAGE_UNKNOWN_APP_SOURCES`), baixa `releases/latest/download/RinoStick-GoogleTV.apk` e instala com `PackageInstaller` (o sistema mostra a confirmação; `Updater.Result` abre a tela). Prefs: `updLatest`, `updTs`. **Para publicar uma versão:** subir `versionCode` e `versionName` nas duas pastas, criar a release com a tag `v<versionName>` (ex.: `v1.5.1`) e anexar os 4 arquivos com os nomes de sempre |
-| `Screensaver.java` + `AuroraView.java` | Protetor de tela `DreamService` "Aurora": aurora animada em baixa resolução + relógio |
+| `Screensaver.java` + `AuroraView.java` | Protetor de tela `DreamService`: usa `PhotoShowView` (fotos) ou, no modo `aurora`, a aurora animada em baixa resolução + relógio |
+| `Photos.java` | Fotos do protetor. Pref `ssPhotos` = `nyc` (padrão) / `mine` / `aurora`. As de Nova York ficam em `assets/photos/` (8 fotos 1920×1080 do Wikimedia Commons, CC BY-SA/CC BY: **os créditos estão em `Photos.CREDITS` e aparecem em Ajustes → Imagens do protetor → Créditos; não remover**). As do usuário ficam em `files/photos/*.jpg`. Sem fotos próprias, usa as de Nova York |
+| `PhotoShowView.java` | Apresentação de fotos: troca a cada 20 s com cross-fade de 2 s e zoom/deslize lento (Ken Burns, só escala/translação em camada de hardware); relógio grande embaixo à esquerda e legenda à direita. Usada pelo protetor e por "Ver o protetor agora" |
+| `PhotoServer.java` | Servidor HTTP mínimo para enviar fotos do celular/computador: só liga enquanto a janela "Enviar fotos" está aberta em Ajustes, na porta 8080–8089, com código aleatório de 4 letras no endereço (`http://IP:8080/abcd`). A página reduz cada foto para JPEG ≤2560 px **no navegador** (assim funciona com HEIC do iPhone) e envia por `POST /upload` (corpo = JPEG, máx. 20 MB). Também lista, mostra e apaga (`/list`, `/img/<nome>`, `/delete/<nome>`; nomes só `[0-9]+.jpg`). Testado no Mac com `curl` (sem a TV) |
 
 Ícones disponíveis em `Glyph.java`: GEAR, POWER, APPEARANCE, SPEAKER, WIFI, BAG, TV, EYE, SORT, RESTORE, CLOSE, PLAY, PAUSE, NEXT, XMARK, SUN, MOON, CLOUD, PARTLY, RAIN, STORM, FOG.
 
@@ -108,21 +111,20 @@ O `build.sh install` e os instaladores do kit (`dist/kit-de-instalacao/instalar-
 - Segurar OK abre o modo mover (ícones tremendo); ☰ ou ⏯ abre as opções do item (nova pasta, ocultar, informações do app).
 - Topo:
   - Esquerda: engrenagem + saudação "Bom dia/Boa tarde/Boa noite, <nome>".
-  - Centro: `NowPlayingView`.
-  - Direita: relógio, data e clima.
+  - Centro do espaço livre (acima do dock): `bigClock` — hora em Inter Light 190 px + "data · clima" em 30 px. Quando o `NowPlayingView` aparece (`onShown`), o relógio some e o cartão de música fica no lugar.
 - Engrenagem ou ☰ → `openSettings()`.
 
 **`SettingsActivity.java`**
 - Activity translúcida (`OverlayTheme`); fecha com Voltar ou ☰.
 - Cabeçalho: hora grande + data. A ordem das opções:
-  1. Aparência · Fundo · Sons de navegação · Protetor de tela · Clima
+  1. Aparência · Fundo · Sons de navegação · Protetor de tela (RinoStick/Amazon ou Padrão da TV) · Imagens do protetor (Nova York, Minhas fotos, Aurora, Enviar fotos do celular…, Ver o protetor agora, Apagar minhas fotos, Créditos) · Clima
   1b. Seu nome (só na versão Google)
   2. **Apps:** Apps ocultos · Restaurar ordem · Google Play · Tela do Google
   3. **TV:** Rede · Configurações da TV · Configurar o RinoStick · Restaurar original (vermelho, com confirmação)
   4. **Dormir**, sempre a última opção.
 
 **`NowPlayingView.java`**
-- Capa, música, artista e os botões ⏯ ⏭ ✕, via `MediaSessionManager.getActiveSessions(NowPlayingListener)`.
+- Capa (200 px), música (46 px), artista e os botões ⏯ ⏭ ✕, sem fundo de cartão, via `MediaSessionManager.getActiveSessions(NowPlayingListener)`.
 - Ignora sessões sem título (ex.: YouTube).
 - **Não some sozinho** quando pausado (o usuário pediu). Só some no ✕ ou quando o app de música fecha a sessão.
 - O ✕ esconde o cartão até a próxima música, ou até voltar a tocar se estava pausado.
@@ -146,7 +148,8 @@ O `build.sh install` e os instaladores do kit (`dist/kit-de-instalacao/instalar-
   - Serviços: Screensaver, NowPlayingListener, HomeRedirectService.
 - `tools/make_sfx.py`: gera o `res/raw/tick.wav` (estalo de madeira sintetizado).
 - `res/`: `styles.xml` (AppTheme, OverlayTheme), `xml/accessibility.xml`, `raw/tick.wav` (o único som), `drawable-xxxhdpi/rinostick_icon.png` (192 px) e `drawable-xhdpi/rinostick_banner.png` (640×360; também declarado na `MainActivity`). Os nomes mudaram de `icon`/`banner` porque a tela da Amazon guardava o banner antigo em cache pelo nome do recurso, mesmo após reiniciar e limpar caches, gerados por `tools/make_icons.swift` (rodar `swift tools/make_icons.swift` na pasta da versão).
-- `tools/make_icons.swift`: desenha o ícone e o banner (`swift tools/make_icons.swift` na pasta da versão; `MOCK=/caminho/quadro` gera simulações do quadro da Amazon). **Visual aprovado (v1.4.5): tema `apple`**, claro e monocromático — só o nome, "Rino" em #1D1D1F e "Stick" em #86868B, dentro de uma cápsula de vidro fosco branco (estilo Liquid Glass). Cores em sRGB exato (`CGColor(srgbRed:)`).
+- **Logotipo atual (v1.8): o rinoceronte na poltrona** (azul-marinho #001F63 e laranja #FD6100), escolhido pelo usuário. Original em `tools/logo/rinostick-logo-original.png` (com fundo preto); `swift tools/make_logo_icons.swift` (na pasta da versão) tira o fundo preto (cantos transparentes), salva `tools/logo/rinostick-logo.png` (1024 px) e gera `rinostick_icon.png` (192 px, o logo inteiro) e `rinostick_banner.png` (640×360: fundo azul-marinho, logo à esquerda e "Rino" branco + "Stick" laranja). **Não rodar mais o `make_icons.swift` antigo**: ele sobrescreve o ícone com o visual anterior.
+- `tools/make_icons.swift` (visual anterior, guardado só como histórico): desenha o ícone e o banner (`swift tools/make_icons.swift` na pasta da versão; `MOCK=/caminho/quadro` gera simulações do quadro da Amazon). **Visual aprovado (v1.4.5): tema `apple`**, claro e monocromático — só o nome, "Rino" em #1D1D1F e "Stick" em #86868B, dentro de uma cápsula de vidro fosco branco (estilo Liquid Glass). Cores em sRGB exato (`CGColor(srgbRed:)`).
   - **Banner** (640×360): fundo de alumínio claro + cápsula com o nome numa linha. Usado pelo Google TV / Android TV.
   - **Ícone no Fire TV** (`iconFire`): fundo **#5A5A5A** sem cantos + cápsula com "RinoStick" numa linha. Motivo: a tela da Amazon **ignora o banner** de apps instalados fora da loja e desenha o **ícone do app** espremido num quadrado no meio de um quadro cinza #5A5A5A (medido pelos bytes da captura; ferramentas que convertem cor dão valor errado). Ícone retangular fica achatado; só apps da Appstore preenchem o quadro (a imagem vem da loja).
   - **Ícone no Google TV** (`icon`): fundo claro arredondado, "Rino"/"Stick" em duas linhas.
@@ -206,11 +209,12 @@ Veja `dist/LEIA-ME.md` (inclusive "Depuração sem fio") e `dist/kit-de-instalac
 - Grade de **5 por linha**, ícones grandes (pedido do usuário na v1.6, inspirado no Apple TV); a tela inicial mostra **2 fileiras**; descendo, o topo some e fica só a grade (estilo tvOS). Carrossel foi testado e rejeitado.
 - Topo:
   - Engrenagem discreta à **esquerda**, com a saudação ao lado.
-  - Relógio à **direita**, com a data e o clima abaixo.
-  - "Tocando agora" no **centro**.
+  - **Relógio grande no centro** do espaço livre, com data e clima abaixo (aprovado por prévia na v1.8). "Tocando agora" grande ocupa o mesmo lugar quando há música.
+  - A faixa de "destaques das plataformas" (pôsteres do TMDB) foi mostrada em prévia e **rejeitada por poluir a tela**. Não refazer.
 - Primeira fileira dentro do **dock de vidro**; as demais sem borda.
 - **Painel único** de Ajustes à **esquerda**, deslizando da esquerda e **sólido** (nada vazando por trás), sem funções repetidas; **Dormir é a última opção**.
 - Sons: **um só som** (estalo de madeira suave, `tick.wav`) para tudo. Sons "8-bit" foram rejeitados.
+- Protetor de tela: fotos bonitas (pedido do usuário: "uma imagem de Nova York") + opção de enviar as próprias fotos.
 - Fundo: papel de parede estilo Apple TV com cores **vivas** (aprovado na v1.7; a 1ª prévia, mais apagada, foi recusada por estar fraca). Alternativa em Ajustes: cor desfocada do app em foco. Nada de pôster/imagem animada.
 - Desempenho é prioridade: nada pode travar. Nenhuma animação contínua na tela inicial. Meça antes de entregar:
   ```
@@ -249,4 +253,5 @@ Veja `dist/LEIA-ME.md` (inclusive "Depuração sem fio") e `dist/kit-de-instalac
 - Ideias sugeridas e ainda não feitas:
   - Capa do álbum desfocada no fundo enquanto toca música.
   - Protetor de tela mostrando a música.
+  - Ainda não testado numa TV: protetor de fotos, envio de fotos pelo celular e relógio grande (v1.8).
   - Cards melhores para apps sem banner de TV.

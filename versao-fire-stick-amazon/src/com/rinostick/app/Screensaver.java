@@ -8,10 +8,14 @@ import android.view.Gravity;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
-/** Protetor de tela: aurora em movimento lento com a hora discreta. */
+/**
+ * Protetor de tela: fotos (Nova York ou as do usuário, {@link PhotoShowView})
+ * ou a aurora em movimento lento com a hora discreta (Ajustes → Imagens do protetor).
+ */
 public class Screensaver extends DreamService {
 
     AuroraView aurora;
+    PhotoShowView photos;
     TextView clock;
     final Handler h = new Handler(Looper.getMainLooper());
     final Runnable tick = new Runnable() {
@@ -27,6 +31,12 @@ public class Screensaver extends DreamService {
         setInteractive(false);
         setFullscreen(true);
         Ui.init(this);
+
+        if (!"aurora".equals(Photos.mode(this))) {
+            photos = new PhotoShowView(this);
+            setContentView(photos);
+            return;
+        }
 
         FrameLayout root = new FrameLayout(this);
         aurora = new AuroraView(this);
@@ -50,6 +60,7 @@ public class Screensaver extends DreamService {
     @Override
     public void onDreamingStarted() {
         super.onDreamingStarted();
+        if (photos != null) { photos.start(); return; }
         aurora.setRunning(true);
         h.post(tick);
     }
@@ -57,7 +68,14 @@ public class Screensaver extends DreamService {
     @Override
     public void onDreamingStopped() {
         super.onDreamingStopped();
+        if (photos != null) { photos.stop(); return; }
         aurora.setRunning(false);
         h.removeCallbacks(tick);
+    }
+
+    @Override
+    public void onDetachedFromWindow() {
+        if (photos != null) photos.release();
+        super.onDetachedFromWindow();
     }
 }

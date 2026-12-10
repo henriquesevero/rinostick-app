@@ -147,7 +147,7 @@ public class MainActivity extends Activity {
     TextView title, hint;
     GridScroll scroll;
     TextView clock, greeting, dateLine, weatherText;
-    LinearLayout weatherRow;
+    LinearLayout weatherRow, bigClock;
     Glyph weatherGlyph;
 
     void updateWeather() {
@@ -370,50 +370,59 @@ public class MainActivity extends Activity {
         greeting.setGravity(Gravity.CENTER_VERTICAL);
         header.addView(greeting, grl);
 
-        // Tocando agora (Spotify etc.), discreto no topo central
-        if (nowPlaying != null) nowPlaying.stop();
-        nowPlaying = new NowPlayingView(this, dark);
-        FrameLayout.LayoutParams npl = new FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        npl.topMargin = (int) px(28);
-        header.addView(nowPlaying, npl);
-        if (resumed) nowPlaying.start();
+        // Relógio grande no centro do espaço livre (como a tela de bloqueio do iPhone):
+        // hora fina e grande, com data e clima numa linha abaixo.
+        bigClock = new LinearLayout(this);
+        bigClock.setOrientation(LinearLayout.VERTICAL);
+        bigClock.setGravity(Gravity.CENTER_HORIZONTAL);
+        clock = Ui.text(this, px(190), Ui.light, Ui.text(dark));
+        clock.setIncludeFontPadding(false);
+        clock.setShadowLayer(px(40), 0, px(4), dark ? 0x40000000 : 0x1A000000);
+        bigClock.addView(clock, new LinearLayout.LayoutParams(WRAP, WRAP));
 
+        LinearLayout sub = new LinearLayout(this);
+        sub.setOrientation(LinearLayout.HORIZONTAL);
+        sub.setGravity(Gravity.CENTER_VERTICAL);
+        dateLine = Ui.text(this, px(30), Ui.medium, Ui.text2(dark));
+        if (dark) dateLine.setShadowLayer(px(16), 0, px(2), 0x4D000000);
+        sub.addView(dateLine, new LinearLayout.LayoutParams(WRAP, WRAP));
 
-        // Relógio no canto superior direito
-        LinearLayout clockBox = new LinearLayout(this);
-        clockBox.setOrientation(LinearLayout.VERTICAL);
-        clockBox.setGravity(Gravity.END);
-        clock = Ui.text(this, px(40), Ui.medium, Ui.text(dark));
-        if (dark) clock.setShadowLayer(px(16), 0, px(2), 0x55000000);
-        clockBox.addView(clock, new LinearLayout.LayoutParams(WRAP, WRAP));
-        dateLine = Ui.text(this, px(22), Ui.medium, Ui.text2(dark));
-        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(WRAP, WRAP);
-        dl.topMargin = (int) px(8);
-        clockBox.addView(dateLine, dl);
-
-        // Clima abaixo da data
+        // Clima ao lado da data
         weatherRow = new LinearLayout(this);
         weatherRow.setOrientation(LinearLayout.HORIZONTAL);
         weatherRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView dot = Ui.text(this, px(30), Ui.medium, Ui.text2(dark));
+        dot.setText("  ·  ");
+        weatherRow.addView(dot, new LinearLayout.LayoutParams(WRAP, WRAP));
         weatherGlyph = new Glyph(Glyph.Kind.SUN, Ui.text2(dark));
         ImageView wi = new ImageView(this);
         wi.setImageDrawable(weatherGlyph);
-        int wis = (int) px(28);
+        int wis = (int) px(34);
         weatherRow.addView(wi, new LinearLayout.LayoutParams(wis, wis));
-        weatherText = Ui.text(this, px(22), Ui.medium, Ui.text2(dark));
+        weatherText = Ui.text(this, px(30), Ui.medium, Ui.text2(dark));
+        if (dark) weatherText.setShadowLayer(px(16), 0, px(2), 0x4D000000);
         LinearLayout.LayoutParams wtl = new LinearLayout.LayoutParams(WRAP, WRAP);
         wtl.leftMargin = (int) px(10);
         weatherRow.addView(weatherText, wtl);
-        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(WRAP, WRAP);
-        wl.topMargin = (int) px(8);
-        clockBox.addView(weatherRow, wl);
+        sub.addView(weatherRow, new LinearLayout.LayoutParams(WRAP, WRAP));
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(WRAP, WRAP);
+        sl.topMargin = (int) px(22);
+        bigClock.addView(sub, sl);
         updateWeather();
 
-        FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP | Gravity.END);
-        cl.topMargin = (int) px(52);
-        cl.rightMargin = side;
-        header.addView(clockBox, cl);
+        FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        cl.topMargin = (int) px(190);
+        header.addView(bigClock, cl);
         updateClock();
+
+        // Tocando agora (Spotify etc.): quando aparece, ocupa o lugar do relógio grande.
+        if (nowPlaying != null) nowPlaying.stop();
+        nowPlaying = new NowPlayingView(this, dark);
+        nowPlaying.onShown = shown -> bigClock.animate().alpha(shown ? 0f : 1f).setDuration(shown ? 200 : 320).start();
+        FrameLayout.LayoutParams npl = new FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        npl.topMargin = (int) px(196);
+        header.addView(nowPlaying, npl);
+        if (resumed) nowPlaying.start();
 
         hint = Ui.text(this, px(24), Ui.regular, 0xFFFF9F0A);
         FrameLayout.LayoutParams hl = new FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM | Gravity.START);
