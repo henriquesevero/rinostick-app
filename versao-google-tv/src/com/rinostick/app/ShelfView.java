@@ -28,9 +28,12 @@ public class ShelfView extends View {
     final Paint fade = new Paint(Paint.DITHER_FLAG);
     final Paint vignette = new Paint(Paint.DITHER_FLAG);
     final Rect dst = new Rect();
+    final Rect full = new Rect(0, 0, BW, BH);
     final Rect heroDst = new Rect(0, 0, BW, Math.round(BH * 0.78f));
 
     final boolean dark;
+    final Bitmap wall; // papel de parede estilo Apple TV (null = cor do app em foco)
+    final Paint dim = new Paint();
     final int base;
     final float strength;
 
@@ -38,9 +41,10 @@ public class ShelfView extends View {
     float mix = 1f, vis = 1f;
     ValueAnimator mixAnim, visAnim;
 
-    public ShelfView(Context c, boolean dark) {
+    public ShelfView(Context c, boolean dark, boolean wallpaper) {
         super(c);
         this.dark = dark;
+        this.wall = wallpaper ? Images.wallpaper(dark) : null;
         this.base = Ui.base(dark);
         this.strength = dark ? 0.95f : 0.80f;
         int b = base & 0x00FFFFFF;
@@ -54,6 +58,15 @@ public class ShelfView extends View {
     }
 
     void render() {
+        if (wall != null) {
+            // Papel de parede fixo; no modo "só apps" escurece/clareia um pouco.
+            bc.drawBitmap(wall, null, full, blit);
+            dim.setColor(base & 0x00FFFFFF | (Math.round(255 * 0.30f * (1f - vis)) << 24));
+            bc.drawRect(0, 0, BW, BH, dim);
+            bc.drawRect(0, 0, BW, BH, vignette);
+            invalidate();
+            return;
+        }
         bc.drawColor(base);
         float a = strength * vis;
         if (heroFrom != null && mix < 1f) {
@@ -71,7 +84,7 @@ public class ShelfView extends View {
 
     /** Troca a imagem da prateleira com cross-fade. */
     public void setHero(Bitmap b) {
-        if (b == heroTo) return;
+        if (wall != null || b == heroTo) return;
         if (mixAnim != null) mixAnim.cancel();
         heroFrom = heroTo;
         heroTo = b;

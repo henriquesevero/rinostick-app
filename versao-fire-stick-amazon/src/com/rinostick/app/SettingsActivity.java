@@ -236,6 +236,10 @@ public class SettingsActivity extends Activity {
             Ui.prefs(this).edit().putString("appearance", next).apply();
             if (Ui.isDark(this) != dark) build(); else refresh();
         });
+        row("background", Glyph.Kind.APPEARANCE, "Fundo", Ui.wallpaper(this) ? "Apple TV" : "Cor do app", false, () -> {
+            Ui.prefs(this).edit().putString("bg", Ui.wallpaper(this) ? "app" : "apple").apply();
+            refresh();
+        });
         row("sounds", Glyph.Kind.SPEAKER, "Sons de navegação", Ui.soundsOn(this) ? "Ativados" : "Desativados", false, () -> {
             Ui.prefs(this).edit().putBoolean("sounds", !Ui.soundsOn(this)).apply();
             refresh();

@@ -12,7 +12,7 @@ Tela inicial (launcher) minimalista no estilo **Apple TV / tvOS** para **Fire TV
 
 - Sem anúncios e sem as fileiras da Amazon: mostra só os apps instalados, numa grade de **5 por linha** (ícones de 308 px, como no Apple TV; até a v1.5 eram 6 de 256 px).
 - A primeira fileira fica dentro de um "dock" de vidro.
-- Fundo com a cor desfocada do app em foco.
+- Fundo: papel de parede estilo Apple TV (manchas de cor vivas e desfocadas, fixo; padrão desde a v1.7) ou a cor desfocada do app em foco (Ajustes → Fundo, pref `bg` = `apple`/`app`).
 - Saudação com o nome da conta Amazon, relógio, data e clima.
 - Cartão "Tocando agora" (Spotify etc.).
 - Painel lateral único de Ajustes.
@@ -65,8 +65,8 @@ O `build.sh install` e os instaladores do kit (`dist/kit-de-instalacao/instalar-
 | `SettingsActivity.java` | **Painel único de Ajustes**, à esquerda (detalhes abaixo). Também contém `settingsIcon()` |
 | `Ui.java` | Fontes Inter, escala `px()` (base 1920 de largura), preferências (`prefs "launcher"`), aparência claro/escuro/auto (escuro das 18h às 6h), paleta, `SoundPool` (só `tick.wav`), diálogos `menu()` (itens com `!` saem em vermelho) e `prompt()` |
 | `Glyph.java` | Ícones desenhados em código. A lista está abaixo da tabela. `kindOverride()` troca o ícone em tempo real |
-| `ShelfView.java` | Fundo: cor base + imagem desfocada do app em foco, com cross-fade. Renderiza num bitmap 192×108 ampliado e só redesenha quando algo muda |
-| `Images.java` | Cor dominante, `backdrop()` (desfoque 64×36), `boxBlur` |
+| `ShelfView.java` | Fundo: papel de parede `Images.wallpaper()` (padrão) ou cor base + imagem desfocada do app em foco, com cross-fade. Renderiza num bitmap 192×108 ampliado e só redesenha quando algo muda |
+| `Images.java` | Cor dominante, `backdrop()` (desfoque 64×36), `wallpaper()` (papel de parede estilo Apple TV, 96×54: 9 manchas radiais + desfoque; cores vivas aprovadas na v1.7), `boxBlur` |
 | `NowPlayingView.java` | Cartão "Tocando agora" (detalhes abaixo) |
 | `NowPlayingListener.java` | `NotificationListenerService` vazio; só precisa existir e estar habilitado |
 | `Weather.java` | Clima (detalhes abaixo) |
@@ -94,7 +94,7 @@ O `build.sh install` e os instaladores do kit (`dist/kit-de-instalacao/instalar-
 **`SettingsActivity.java`**
 - Activity translúcida (`OverlayTheme`); fecha com Voltar ou ☰.
 - Cabeçalho: hora grande + data. A ordem das opções:
-  1. Aparência · Sons de navegação · Protetor de tela · Clima
+  1. Aparência · Fundo · Sons de navegação · Protetor de tela · Clima
   2. **Apps:** Apps ocultos · Restaurar ordem · Loja e busca da Amazon
   3. **Fire TV:** Rede · Configurações do Fire TV · Restaurar original (vermelho, com confirmação)
   4. **Dormir**, sempre a última opção.
@@ -207,7 +207,7 @@ O aparelho original (o primeiro) tem os backups em `backup/` (fora do git).
 - Primeira fileira dentro do **dock de vidro**; as demais sem borda.
 - **Painel único** de Ajustes à **esquerda**, deslizando da esquerda e **sólido** (nada vazando por trás), sem funções repetidas; **Dormir é a última opção**.
 - Sons: **um só som** (estalo de madeira suave, `tick.wav`) para tudo. Sons "8-bit" foram rejeitados.
-- Fundo: só a cor desfocada do app em foco (sem pôster/imagem animada).
+- Fundo: papel de parede estilo Apple TV com cores **vivas** (aprovado na v1.7; a 1ª prévia, mais apagada, foi recusada por estar fraca). Alternativa em Ajustes: cor desfocada do app em foco. Nada de pôster/imagem animada.
 - Desempenho é prioridade: nada pode travar. Nenhuma animação contínua na tela inicial. Meça antes de entregar:
   ```
   adb shell dumpsys gfxinfo com.rinostick.app reset

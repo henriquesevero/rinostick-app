@@ -89,6 +89,11 @@ final class Ui {
         return true;
     }
 
+    /** Fundo da tela inicial: papel de parede estilo Apple TV (padrão) ou a cor do app em foco. */
+    static boolean wallpaper(Context c) {
+        return !"app".equals(prefs(c).getString("bg", "apple"));
+    }
+
     static String appearanceLabel(String a) {
         if ("light".equals(a)) return "Claro";
         if ("auto".equals(a)) return "Automático";

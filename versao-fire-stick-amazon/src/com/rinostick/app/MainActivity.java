@@ -105,7 +105,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    boolean dark;
+    boolean dark, wall;
     int tileW, tileH, gap, side, shelfH;
     SharedPreferences prefs;
 
@@ -222,7 +222,7 @@ public class MainActivity extends Activity {
         resumed = true;
         Device.undoRestoreIfNeeded(this);
         HomeRedirectService.pauseUntil = 0;
-        if (Ui.isDark(this) != dark) {
+        if (Ui.isDark(this) != dark || Ui.wallpaper(this) != wall) {
             cache.clear();
             buildUi();
         }
@@ -326,6 +326,7 @@ public class MainActivity extends Activity {
 
     void buildUi() {
         dark = Ui.isDark(this);
+        wall = Ui.wallpaper(this);
         heroKey = null;
         settingsBackdrop = null;
 
@@ -333,7 +334,7 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(Ui.base(dark));
         root.setClipChildren(false);
 
-        shelf = new ShelfView(this, dark);
+        shelf = new ShelfView(this, dark, wall);
         root.addView(shelf, new FrameLayout.LayoutParams(MATCH, MATCH));
 
         // Grade de apps (6 por linha)
