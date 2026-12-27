@@ -80,6 +80,12 @@ final class Ui {
     }
 
     static boolean isDark(Context c) {
+        Boolean forced = Backgrounds.forcedDark(c); // fotos, grafite e branco definem o tema
+        return forced != null ? forced : prefersDark(c);
+    }
+
+    /** O tema da opção Aparência, sem considerar o fundo escolhido. */
+    static boolean prefersDark(Context c) {
         String a = appearance(c);
         if ("light".equals(a)) return false;
         if ("auto".equals(a)) {
@@ -89,11 +95,6 @@ final class Ui {
         return true;
     }
 
-    /** Fundo da tela inicial: papel de parede estilo Apple TV (padrão) ou a cor do app em foco. */
-    static boolean wallpaper(Context c) {
-        return !"app".equals(prefs(c).getString("bg", "apple"));
-    }
-
     static String appearanceLabel(String a) {
         if ("light".equals(a)) return "Claro";
         if ("auto".equals(a)) return "Automático";
@@ -101,7 +102,7 @@ final class Ui {
     }
 
     static int base(boolean d) { return d ? 0xFF141416 : 0xFFE9E9EE; }
-    static int text(boolean d) { return d ? 0xFFFFFFFF : 0xFF1C1C1E; }
+    static int text(boolean d) { return d ? 0xFFF3F2EF : 0xFF1C1C1E; } // branco suave, não o puro
     static int text2(boolean d) { return d ? 0x99FFFFFF : 0x8C1C1C1E; }
     static int panel(boolean d) { return d ? 0xFA2C2C2E : 0xFAF7F7F9; }
     static int module(boolean d) { return d ? 0x1AFFFFFF : 0x12000000; }

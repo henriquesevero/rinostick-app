@@ -32,7 +32,11 @@ public class ShelfView extends View {
     final Rect heroDst = new Rect(0, 0, BW, Math.round(BH * 0.78f));
 
     final boolean dark;
-    final Bitmap wall; // papel de parede estilo Apple TV (null = cor do app em foco)
+    final Bitmap wall; // papel de parede fixo: Apple TV ou cor lisa (null = cor do app ou foto)
+    final boolean solid; // cor lisa: sem vinheta nem escurecimento
+    final boolean isPhoto;
+    Backgrounds.Photo photo; // foto tratada (chega depois, em segundo plano)
+    float photoIn;           // entrada suave da foto
     final Paint dim = new Paint();
     final int base;
     final float strength;
@@ -41,10 +45,12 @@ public class ShelfView extends View {
     float mix = 1f, vis = 1f;
     ValueAnimator mixAnim, visAnim;
 
-    public ShelfView(Context c, boolean dark, boolean wallpaper) {
+    public ShelfView(Context c, boolean dark, String bg) {
         super(c);
         this.dark = dark;
-        this.wall = wallpaper ? Images.wallpaper(dark) : null;
+        this.solid = Backgrounds.isSolid(bg);
+        this.isPhoto = Backgrounds.isPhoto(bg);
+        this.wall = solid ? Backgrounds.solid(bg, BW, BH) : Backgrounds.APPLE.equals(bg) ? Images.wallpaper(dark) : null;
         this.base = Ui.base(dark);
         this.strength = dark ? 0.95f : 0.80f;
         int b = base & 0x00FFFFFF;
@@ -55,9 +61,39 @@ public class ShelfView extends View {
                 new int[]{dark ? 0x26000000 : 0x00000000, 0x00000000, dark ? 0x40000000 : 0x0D000000},
                 new float[]{0f, 0.4f, 1f}, Shader.TileMode.CLAMP));
         render();
+        if (isPhoto) loadPhoto(c.getApplicationContext(), bg);
+    }
+
+    void loadPhoto(final Context app, final String id) {
+        photo = Backgrounds.cached(id);
+        if (photo != null) { photoIn = 1f; return; }
+        final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+        new Thread(() -> {
+            final Backgrounds.Photo p = Backgrounds.load(app, id);
+            if (p == null) return; // não abriu: fica o fundo escuro liso
+            main.post(() -> {
+                photo = p;
+                ValueAnimator in = ValueAnimator.ofFloat(0f, 1f);
+                in.setDuration(350);
+                in.addUpdateListener(v -> {
+                    photoIn = (Float) v.getAnimatedValue();
+                    invalidate();
+                });
+                in.start();
+            });
+        }, "fundo").start();
     }
 
     void render() {
+        if (isPhoto) { // a foto é desenhada direto na tela (onDraw)
+            invalidate();
+            return;
+        }
+        if (solid) {
+            bc.drawBitmap(wall, null, full, blit);
+            invalidate();
+            return;
+        }
         if (wall != null) {
             // Papel de parede fixo; no modo "só apps" escurece/clareia um pouco.
             bc.drawBitmap(wall, null, full, blit);
@@ -84,7 +120,7 @@ public class ShelfView extends View {
 
     /** Troca a imagem da prateleira com cross-fade. */
     public void setHero(Bitmap b) {
-        if (wall != null || b == heroTo) return;
+        if (wall != null || isPhoto || b == heroTo) return;
         if (mixAnim != null) mixAnim.cancel();
         heroFrom = heroTo;
         heroTo = b;
@@ -121,6 +157,18 @@ public class ShelfView extends View {
     @Override
     protected void onDraw(Canvas c) {
         dst.set(0, 0, getWidth(), getHeight());
+        if (isPhoto) {
+            if (photo == null) return; // cor de base da janela
+            if (vis > 0f) {
+                heroPaint.setAlpha(Math.round(255 * photoIn));
+                c.drawBitmap(photo.main, null, dst, heroPaint);
+            }
+            if (vis < 1f) { // modo "só apps": a foto fica toda desfocada
+                heroPaint.setAlpha(Math.round(255 * photoIn * (1f - vis)));
+                c.drawBitmap(photo.soft, null, dst, heroPaint);
+            }
+            return;
+        }
         c.drawBitmap(buf, null, dst, blit);
     }
 }

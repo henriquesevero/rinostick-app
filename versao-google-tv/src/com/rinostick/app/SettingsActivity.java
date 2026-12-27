@@ -231,14 +231,19 @@ public class SettingsActivity extends Activity {
         String ap = Ui.appearance(this);
         int hidden = Ui.prefs(this).getStringSet("hidden", MainActivity.DEFAULT_HIDDEN).size();
 
-        row("appearance", Glyph.Kind.APPEARANCE, "Aparência", Ui.appearanceLabel(ap), false, () -> {
+        row("appearance", Glyph.Kind.APPEARANCE, "Aparência", Backgrounds.forcedDark(this) != null
+                ? (dark ? "Escuro" : "Claro") + " (definida pelo fundo)" : Ui.appearanceLabel(ap), false, () -> {
+            if (Backgrounds.forcedDark(this) != null) {
+                Toast.makeText(this, "Este fundo já define a aparência. Para mudar, escolha Apple TV ou Cor do app em Fundo.", Toast.LENGTH_LONG).show();
+                return;
+            }
             String next = "dark".equals(ap) ? "light" : "light".equals(ap) ? "auto" : "dark";
             Ui.prefs(this).edit().putString("appearance", next).apply();
             if (Ui.isDark(this) != dark) build(); else refresh();
         });
-        row("background", Glyph.Kind.APPEARANCE, "Fundo", Ui.wallpaper(this) ? "Apple TV" : "Cor do app", false, () -> {
-            Ui.prefs(this).edit().putString("bg", Ui.wallpaper(this) ? "app" : "apple").apply();
-            refresh();
+        row("background", Glyph.Kind.APPEARANCE, "Fundo", Backgrounds.label(this), false, () -> {
+            startActivity(new android.content.Intent(this, BackgroundActivity.class));
+            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
         });
         row("sounds", Glyph.Kind.SPEAKER, "Sons de navegação", Ui.soundsOn(this) ? "Ativados" : "Desativados", false, () -> {
             Ui.prefs(this).edit().putBoolean("sounds", !Ui.soundsOn(this)).apply();

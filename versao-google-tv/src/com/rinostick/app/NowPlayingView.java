@@ -54,7 +54,7 @@ class NowPlayingView extends LinearLayout {
     };
     final MediaSessionManager.OnActiveSessionsChangedListener sessions = l -> main.post(this::pick);
 
-    NowPlayingView(Activity a, boolean dark) {
+    NowPlayingView(Activity a, boolean dark, int text2) {
         super(a);
         this.act = a;
         this.dark = dark;
@@ -99,7 +99,7 @@ class NowPlayingView extends LinearLayout {
         title.setEllipsize(TextUtils.TruncateAt.END);
         title.setMaxWidth((int) Ui.px(640));
         texts.addView(title);
-        artist = Ui.text(a, Ui.px(30), Ui.regular, Ui.text2(dark));
+        artist = Ui.text(a, Ui.px(30), Ui.regular, text2);
         artist.setSingleLine(true);
         artist.setEllipsize(TextUtils.TruncateAt.END);
         artist.setMaxWidth((int) Ui.px(640));
@@ -113,7 +113,7 @@ class NowPlayingView extends LinearLayout {
             infoBg.setColor(has ? Ui.focusBg(dark) : 0x00000000);
             Ui.lift(v, has, dark);
             title.setTextColor(has ? Ui.focusText(dark) : Ui.text(dark));
-            artist.setTextColor(has ? Ui.focusText2(dark) : Ui.text2(dark));
+            artist.setTextColor(has ? Ui.focusText2(dark) : text2);
             if (has) Ui.tick(act);
         });
         info.setOnClickListener(v -> openPlayer());

@@ -38,7 +38,7 @@ Tela inicial (launcher) minimalista no estilo **Apple TV / tvOS** para **Google 
 
 - Sem as fileiras de recomendações: mostra só os apps instalados, numa grade de **5 por linha** (ícones de 308 px, como no Apple TV; até a v1.5 eram 6 de 256 px).
 - A primeira fileira fica dentro de um "dock" de vidro.
-- Fundo: papel de parede estilo Apple TV (manchas de cor vivas e desfocadas, fixo; padrão desde a v1.7) ou a cor desfocada do app em foco (Ajustes → Fundo, pref `bg` = `apple`/`app`).
+- Fundo: papel de parede estilo Apple TV (manchas de cor vivas e desfocadas, fixo; padrão desde a v1.7) ou a cor desfocada do app em foco; também grafite, branco suave ou uma foto do protetor, tratada (Ajustes → Fundo abre a tela de escolha; pref `bg`, ver `Backgrounds.java`).
 - Saudação com o nome escolhido em Ajustes, no topo à esquerda; **relógio grande no centro** do espaço livre, com data e clima numa linha abaixo (v1.8).
 - Cartão "Tocando agora" (Spotify etc.): quando aparece, ocupa o lugar do relógio grande (capa de 200 px).
 - Painel lateral único de Ajustes.
@@ -87,6 +87,9 @@ O `build.sh install` e os instaladores do kit (`dist/kit-de-instalacao/instalar-
 | `Ui.java` | Fontes Inter, escala `px()` (base 1920 de largura), preferências (`prefs "launcher"`), aparência claro/escuro/auto (escuro das 18h às 6h), paleta, `SoundPool` (só `tick.wav`), diálogos `menu()` (itens com `!` saem em vermelho) e `prompt()` |
 | `Glyph.java` | Ícones desenhados em código. A lista está abaixo da tabela. `kindOverride()` troca o ícone em tempo real |
 | `ShelfView.java` | Fundo: papel de parede `Images.wallpaper()` (padrão) ou cor base + imagem desfocada do app em foco, com cross-fade. Renderiza num bitmap 192×108 ampliado e só redesenha quando algo muda |
+| `Backgrounds.java` | Fundos da tela inicial. Pref `bg` = `apple` (padrão) / `app` / `graphite` (#2B2B2E→#222225) / `white` (#F1EFEB→#E6E3DD) / `nyc:<arquivo>` / `mine:<arquivo>`. Grafite e fotos forçam o tema escuro e o branco força o claro (`forcedDark`, usado por `Ui.isDark`); a opção Aparência só vale para `apple` e `app`. Foto apagada → volta ao `apple`. A foto tratada fica em memória (~2 MB) e é gerada fora da thread da tela |
+| `PhotoTone.java` | Tratamento das fotos de fundo (Java puro, roda também no Mac para gerar prévias): suave no topo, bem desfocada atrás da grade, brilho limitado, sombra leve atrás do relógio. Devolve ainda a versão toda desfocada do modo "só apps" |
+| `BackgroundActivity.java` | Tela de escolha do fundo: miniaturas em grade de 4; OK aplica na hora, Voltar sai |
 | `Images.java` | Cor dominante, `backdrop()` (desfoque 64×36), `wallpaper()` (papel de parede estilo Apple TV, 96×54: 9 manchas radiais + desfoque; cores vivas aprovadas na v1.7), `boxBlur` |
 | `NowPlayingView.java` | Cartão "Tocando agora" (detalhes abaixo) |
 | `NowPlayingListener.java` | `NotificationListenerService` vazio; só precisa existir e estar habilitado |
@@ -215,7 +218,7 @@ Veja `dist/LEIA-ME.md` (inclusive "Depuração sem fio") e `dist/kit-de-instalac
 - **Painel único** de Ajustes à **esquerda**, deslizando da esquerda e **sólido** (nada vazando por trás), sem funções repetidas; **Dormir é a última opção**.
 - Sons: **um só som** (estalo de madeira suave, `tick.wav`) para tudo. Sons "8-bit" foram rejeitados.
 - Protetor de tela: fotos bonitas (pedido do usuário: "uma imagem de Nova York") + opção de enviar as próprias fotos.
-- Fundo: papel de parede estilo Apple TV com cores **vivas** (aprovado na v1.7; a 1ª prévia, mais apagada, foi recusada por estar fraca). Alternativa em Ajustes: cor desfocada do app em foco. Nada de pôster/imagem animada.
+- Fundo: papel de parede estilo Apple TV com cores **vivas** (aprovado na v1.7; a 1ª prévia, mais apagada, foi recusada por estar fraca). Alternativas na tela Ajustes → Fundo: cor do app, grafite (cinza escuro forte, **não preto**), branco suave (**nada de branco gritante**; o texto claro também é #F3F2EF, não branco puro) e fotos do protetor **tratadas para não poluir**. Nada de pôster/imagem animada.
 - Desempenho é prioridade: nada pode travar. Nenhuma animação contínua na tela inicial. Meça antes de entregar:
   ```
   adb shell dumpsys gfxinfo com.rinostick.app reset
@@ -254,4 +257,5 @@ Veja `dist/LEIA-ME.md` (inclusive "Depuração sem fio") e `dist/kit-de-instalac
   - Capa do álbum desfocada no fundo enquanto toca música.
   - Protetor de tela mostrando a música.
   - Ainda não testado numa TV: protetor de fotos, envio de fotos pelo celular e relógio grande (v1.8).
+  - Ainda não testado em TV nem em emulador: a tela de escolha do fundo e os fundos novos da v1.9 (só compilação e prévia no Mac).
   - Cards melhores para apps sem banner de TV.

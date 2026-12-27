@@ -99,7 +99,8 @@ public class MainActivity extends Activity {
         }
     }
 
-    boolean dark, wall;
+    boolean dark;
+    String bg; // fundo escolhido (ver Backgrounds)
     int tileW, tileH, gap, side, shelfH;
     SharedPreferences prefs;
 
@@ -204,6 +205,22 @@ public class MainActivity extends Activity {
         registerPackageReceiver();
     }
 
+    /** Refaz a tela se a aparência ou o fundo mudaram. */
+    boolean applyLook() {
+        boolean d = Ui.isDark(this);
+        if (d == dark && Backgrounds.current(this).equals(bg)) return false;
+        if (d != dark) cache.clear();
+        buildUi();
+        return true;
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        // Ao voltar da escolha de fundo, os Ajustes ficam por cima (translúcidos): já mostra o novo atrás.
+        if (applyLook()) reload();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -212,10 +229,7 @@ public class MainActivity extends Activity {
         HomeRedirectService.pauseUntil = 0;
         userName = null; // o nome pode ter sido trocado em Ajustes
         updateClock();
-        if (Ui.isDark(this) != dark || Ui.wallpaper(this) != wall) {
-            cache.clear();
-            buildUi();
-        }
+        applyLook();
         reload();
         updateHint();
         if (nowPlaying != null) nowPlaying.start();
@@ -316,7 +330,10 @@ public class MainActivity extends Activity {
 
     void buildUi() {
         dark = Ui.isDark(this);
-        wall = Ui.wallpaper(this);
+        bg = Backgrounds.current(this);
+        Backgrounds.trim(bg);
+        // Sobre fotos, os textos secundários precisam de mais contraste.
+        final int text2 = Backgrounds.isPhoto(bg) ? 0xE6F3F2EF : Ui.text2(dark);
         heroKey = null;
         settingsBackdrop = null;
 
@@ -324,7 +341,7 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(Ui.base(dark));
         root.setClipChildren(false);
 
-        shelf = new ShelfView(this, dark, wall);
+        shelf = new ShelfView(this, dark, bg);
         root.addView(shelf, new FrameLayout.LayoutParams(MATCH, MATCH));
 
         // Grade de apps (6 por linha)
@@ -373,7 +390,7 @@ public class MainActivity extends Activity {
         LinearLayout sub = new LinearLayout(this);
         sub.setOrientation(LinearLayout.HORIZONTAL);
         sub.setGravity(Gravity.CENTER_VERTICAL);
-        dateLine = Ui.text(this, px(30), Ui.medium, Ui.text2(dark));
+        dateLine = Ui.text(this, px(30), Ui.medium, text2);
         if (dark) dateLine.setShadowLayer(px(16), 0, px(2), 0x4D000000);
         sub.addView(dateLine, new LinearLayout.LayoutParams(WRAP, WRAP));
 
@@ -381,15 +398,15 @@ public class MainActivity extends Activity {
         weatherRow = new LinearLayout(this);
         weatherRow.setOrientation(LinearLayout.HORIZONTAL);
         weatherRow.setGravity(Gravity.CENTER_VERTICAL);
-        TextView dot = Ui.text(this, px(30), Ui.medium, Ui.text2(dark));
+        TextView dot = Ui.text(this, px(30), Ui.medium, text2);
         dot.setText("  ·  ");
         weatherRow.addView(dot, new LinearLayout.LayoutParams(WRAP, WRAP));
-        weatherGlyph = new Glyph(Glyph.Kind.SUN, Ui.text2(dark));
+        weatherGlyph = new Glyph(Glyph.Kind.SUN, text2);
         ImageView wi = new ImageView(this);
         wi.setImageDrawable(weatherGlyph);
         int wis = (int) px(34);
         weatherRow.addView(wi, new LinearLayout.LayoutParams(wis, wis));
-        weatherText = Ui.text(this, px(30), Ui.medium, Ui.text2(dark));
+        weatherText = Ui.text(this, px(30), Ui.medium, text2);
         if (dark) weatherText.setShadowLayer(px(16), 0, px(2), 0x4D000000);
         LinearLayout.LayoutParams wtl = new LinearLayout.LayoutParams(WRAP, WRAP);
         wtl.leftMargin = (int) px(10);
@@ -407,7 +424,7 @@ public class MainActivity extends Activity {
 
         // Tocando agora (Spotify etc.): quando aparece, ocupa o lugar do relógio grande.
         if (nowPlaying != null) nowPlaying.stop();
-        nowPlaying = new NowPlayingView(this, dark);
+        nowPlaying = new NowPlayingView(this, dark, text2);
         nowPlaying.onShown = shown -> bigClock.animate().alpha(shown ? 0f : 1f).setDuration(shown ? 200 : 320).start();
         FrameLayout.LayoutParams npl = new FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         npl.topMargin = (int) px(196);
