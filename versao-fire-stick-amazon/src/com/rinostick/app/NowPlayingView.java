@@ -25,7 +25,7 @@ import java.util.List;
 
 /**
  * "Tocando agora" no centro do espaço livre: capa grande, música, artista, ⏯ ⏭ ✕.
- * Lê as sessões de mídia ativas (Spotify etc.) via NowPlayingListener.
+ * Lê só as sessões de mídia do Spotify via NowPlayingListener.
  * Some sozinho quando nada está tocando.
  */
 class NowPlayingView extends LinearLayout {
@@ -200,14 +200,14 @@ class NowPlayingView extends LinearLayout {
         setController(null);
     }
 
-    /** Escolhe a sessão: a que está tocando, senão a primeira com música carregada. */
+    /** Escolhe a sessão do Spotify: a que está tocando, senão a primeira com música carregada. Outros apps (YouTube etc.) não aparecem. */
     void pick() {
         if (!started) return;
         MediaController best = null;
         try {
             List<MediaController> list = msm.getActiveSessions(listener);
             for (MediaController c : list) {
-                if (c.getPackageName().equals(act.getPackageName())) continue;
+                if (!c.getPackageName().startsWith("com.spotify.")) continue;
                 MediaMetadata m = c.getMetadata();
                 if (m == null || TextUtils.isEmpty(first(m, MediaMetadata.METADATA_KEY_DISPLAY_TITLE,
                         MediaMetadata.METADATA_KEY_TITLE))) continue; // sessões sem música (ex.: YouTube parado)

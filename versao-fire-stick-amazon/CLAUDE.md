@@ -14,7 +14,7 @@ Tela inicial (launcher) minimalista no estilo **Apple TV / tvOS** para **Fire TV
 - A primeira fileira fica dentro de um "dock" de vidro.
 - Fundo: papel de parede estilo Apple TV (manchas de cor vivas e desfocadas, fixo; padrão desde a v1.7) ou a cor desfocada do app em foco; também grafite, branco suave ou uma foto do protetor, tratada (Ajustes → Fundo abre a tela de escolha; pref `bg`, ver `Backgrounds.java`).
 - Saudação no topo à esquerda; **relógio grande no centro** do espaço livre, com data e clima numa linha abaixo (v1.8, estilo tela de bloqueio do iPhone).
-- Cartão "Tocando agora" (Spotify etc.): quando aparece, ocupa o lugar do relógio grande (capa de 200 px).
+- Cartão "Tocando agora" (só Spotify): quando aparece, ocupa o lugar do relógio grande (capa de 200 px).
 - Painel lateral único de Ajustes.
 - Protetor de tela próprio: **fotos de Nova York** (padrão desde a v1.8), fotos enviadas pelo usuário (pelo celular, na rede local) ou a "Aurora" animada.
 - Sons suaves de navegação.
@@ -106,7 +106,7 @@ O `build.sh install` e os instaladores do kit (`dist/kit-de-instalacao/instalar-
 
 **`NowPlayingView.java`**
 - Capa (200 px), música (46 px), artista e os botões ⏯ ⏭ ✕, sem fundo de cartão, via `MediaSessionManager.getActiveSessions(NowPlayingListener)`.
-- Ignora sessões sem título (ex.: YouTube).
+- **Só mostra o Spotify** (pacotes `com.spotify.*`; pedido do usuário em 27/12/2026). YouTube e outros apps são ignorados. Também ignora sessões sem título.
 - **Não some sozinho** quando pausado (o usuário pediu). Só some no ✕ ou quando o app de música fecha a sessão.
 - O ✕ esconde o cartão até a próxima música, ou até voltar a tocar se estava pausado.
 - Só escuta enquanto a tela inicial está aberta.
