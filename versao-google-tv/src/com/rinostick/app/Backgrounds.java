@@ -82,14 +82,14 @@ final class Backgrounds {
 
     // ------------------------------------------------------------------ fotos
 
-    /** Foto pronta para o fundo: a principal e a versão toda desfocada (modo "só apps"). */
+    /** Foto pronta para o fundo, na resolução da tela. */
     static final class Photo {
         final String id;
-        final Bitmap main, soft;
-        Photo(String id, Bitmap main, Bitmap soft) { this.id = id; this.main = main; this.soft = soft; }
+        final Bitmap main;
+        Photo(String id, Bitmap main) { this.id = id; this.main = main; }
     }
 
-    /** A última foto tratada (~2 MB): voltar à tela inicial não trata de novo. */
+    /** A última foto tratada (~8 MB): voltar à tela inicial não trata de novo. */
     private static volatile Photo last;
 
     static Photo cached(String id) {
@@ -101,7 +101,7 @@ final class Backgrounds {
     static synchronized Photo load(Context c, String id) {
         Photo p = cached(id);
         if (p != null) return p;
-        p = treat(c, id, 960, 540);
+        p = treat(c, id, 1920, 1080);
         if (p != null) last = p;
         return p;
     }
@@ -125,10 +125,9 @@ final class Backgrounds {
             src.recycle();
             int[] p = new int[w * h];
             b.getPixels(p, 0, w, 0, 0, w, h);
-            int[] s = PhotoTone.apply(p, w, h);
+            PhotoTone.apply(p, w, h);
             b.setPixels(p, 0, w, 0, 0, w, h);
-            Bitmap soft = Bitmap.createBitmap(s, PhotoTone.SW, PhotoTone.SH, Bitmap.Config.ARGB_8888);
-            return new Photo(id, b, soft);
+            return new Photo(id, b);
         } catch (OutOfMemoryError e) {
             return null;
         }

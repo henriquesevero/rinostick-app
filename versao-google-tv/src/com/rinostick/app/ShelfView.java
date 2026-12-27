@@ -159,14 +159,9 @@ public class ShelfView extends View {
         dst.set(0, 0, getWidth(), getHeight());
         if (isPhoto) {
             if (photo == null) return; // cor de base da janela
-            if (vis > 0f) {
-                heroPaint.setAlpha(Math.round(255 * photoIn));
-                c.drawBitmap(photo.main, null, dst, heroPaint);
-            }
-            if (vis < 1f) { // modo "só apps": a foto fica toda desfocada
-                heroPaint.setAlpha(Math.round(255 * photoIn * (1f - vis)));
-                c.drawBitmap(photo.soft, null, dst, heroPaint);
-            }
+            heroPaint.setAlpha(Math.round(255 * photoIn));
+            c.drawBitmap(photo.main, null, dst, heroPaint);
+            if (vis < 1f) c.drawColor(Math.round(255 * 0.62f * (1f - vis)) << 24 | (base & 0x00FFFFFF)); // modo "só apps": escurece
             return;
         }
         c.drawBitmap(buf, null, dst, blit);
