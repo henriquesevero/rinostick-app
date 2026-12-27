@@ -245,6 +245,10 @@ public class SettingsActivity extends Activity {
             startActivity(new android.content.Intent(this, BackgroundActivity.class));
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
         });
+        row("clock", Glyph.Kind.CLOCK, "Relógio e data", Ui.cornerClock(this) ? "Pequeno, no canto" : "Grande, no centro", false, () -> {
+            Ui.prefs(this).edit().putString("clock", Ui.cornerClock(this) ? "center" : "corner").apply();
+            refresh();
+        });
         row("sounds", Glyph.Kind.SPEAKER, "Sons de navegação", Ui.soundsOn(this) ? "Ativados" : "Desativados", false, () -> {
             Ui.prefs(this).edit().putBoolean("sounds", !Ui.soundsOn(this)).apply();
             refresh();

@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * Fundos da tela inicial (pref "bg"):
  * "apple" (padrão), "app" (cor do app em foco), "graphite", "white",
- * "nyc:<arquivo>" ou "mine:<arquivo>" (fotos do protetor, tratadas pelo {@link PhotoTone}).
+ * "nba:<arquivo>", "nyc:<arquivo>" ou "mine:<arquivo>" (fotos do protetor, tratadas pelo {@link PhotoTone}).
  */
 final class Backgrounds {
 
@@ -25,19 +25,20 @@ final class Backgrounds {
     static final String APPLE = "apple", APP = "app", GRAPHITE = "graphite", WHITE = "white";
 
     static final class Option {
-        final String id, label;
-        Option(String id, String label) { this.id = id; this.label = label; }
+        final String id, label, section;
+        Option(String id, String label, String section) { this.id = id; this.label = label; this.section = section; }
     }
 
     static List<Option> options(Context c) {
         List<Option> l = new ArrayList<>();
-        l.add(new Option(APPLE, "Apple TV"));
-        l.add(new Option(APP, "Cor do app"));
-        l.add(new Option(GRAPHITE, "Grafite"));
-        l.add(new Option(WHITE, "Branco suave"));
-        for (String[] p : Photos.NYC) l.add(new Option("nyc:" + p[0], p[1]));
+        l.add(new Option(APPLE, "Apple TV", "Cores"));
+        l.add(new Option(APP, "Cor do app", "Cores"));
+        l.add(new Option(GRAPHITE, "Grafite", "Cores"));
+        l.add(new Option(WHITE, "Branco suave", "Cores"));
+        for (String[] p : Photos.NYC) l.add(new Option("nyc:" + p[0], p[1], "Nova York"));
+        for (String[] p : Photos.NBA) l.add(new Option("nba:" + p[0], p[1], "NBA"));
         int n = 1;
-        for (File f : Photos.mine(c)) l.add(new Option("mine:" + f.getName(), "Minha foto " + n++));
+        for (File f : Photos.mine(c)) l.add(new Option("mine:" + f.getName(), "Minha foto " + n++, "Minhas fotos"));
         return l;
     }
 
@@ -58,7 +59,8 @@ final class Backgrounds {
         return "Apple TV";
     }
 
-    static boolean isPhoto(String id) { return id.startsWith("nyc:") || id.startsWith("mine:"); }
+    /** Imagem em tela cheia (foto), sempre com tema escuro. */
+    static boolean isPhoto(String id) { return id.startsWith("nba:") || id.startsWith("nyc:") || id.startsWith("mine:"); }
 
     static boolean isSolid(String id) { return GRAPHITE.equals(id) || WHITE.equals(id); }
 
@@ -85,21 +87,22 @@ final class Backgrounds {
     /** Foto pronta para o fundo, na resolução da tela. */
     static final class Photo {
         final String id;
+        final boolean corner; // tratada para o relógio no canto (sem a sombra do centro)
         final Bitmap main;
-        Photo(String id, Bitmap main) { this.id = id; this.main = main; }
+        Photo(String id, boolean corner, Bitmap main) { this.id = id; this.corner = corner; this.main = main; }
     }
 
     /** A última foto tratada (~8 MB): voltar à tela inicial não trata de novo. */
     private static volatile Photo last;
 
-    static Photo cached(String id) {
+    static Photo cached(Context c, String id) {
         Photo p = last;
-        return p != null && p.id.equals(id) ? p : null;
+        return p != null && p.id.equals(id) && p.corner == Ui.cornerClock(c) ? p : null;
     }
 
     /** Abre e trata a foto. Demora: chamar fora da thread da tela. Null se não abrir. */
     static synchronized Photo load(Context c, String id) {
-        Photo p = cached(id);
+        Photo p = cached(c, id);
         if (p != null) return p;
         p = treat(c, id, 1920, 1080);
         if (p != null) last = p;
@@ -112,7 +115,7 @@ final class Backgrounds {
     }
 
     private static Photo treat(Context c, String id, int w, int h) {
-        String path = id.startsWith("nyc:") ? "asset:photos/" + id.substring(4)
+        String path = !id.startsWith("mine:") ? "asset:photos/" + id.substring(4)
                 : new File(Photos.dir(c), id.substring(5)).getAbsolutePath();
         Bitmap src = Photos.load(c, new Photos.Src(path, null), w, h);
         if (src == null) return null;
@@ -125,9 +128,9 @@ final class Backgrounds {
             src.recycle();
             int[] p = new int[w * h];
             b.getPixels(p, 0, w, 0, 0, w, h);
-            PhotoTone.apply(p, w, h);
+            PhotoTone.apply(p, w, h, !Ui.cornerClock(c));
             b.setPixels(p, 0, w, 0, 0, w, h);
-            return new Photo(id, b);
+            return new Photo(id, Ui.cornerClock(c), b);
         } catch (OutOfMemoryError e) {
             return null;
         }

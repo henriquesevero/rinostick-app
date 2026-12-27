@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Escolha do fundo da tela inicial: miniaturas numa grade de 4. OK aplica na
+ * Escolha do fundo da tela inicial: miniaturas numa grade de 4, por seções. OK aplica na
  * hora (o fundo desta própria tela muda junto); Voltar sai.
  */
 public class BackgroundActivity extends Activity {
@@ -93,17 +93,29 @@ public class BackgroundActivity extends Activity {
         List<Backgrounds.Option> opts = Backgrounds.options(this);
         LinearLayout row = null;
         View focus = null;
+        String section = null;
+        int inRow = 0;
         for (int i = 0; i < opts.size(); i++) {
-            if (i % COLS == 0) {
+            boolean first = !opts.get(i).section.equals(section);
+            if (first) {
+                section = opts.get(i).section;
+                inRow = 0;
+                TextView st = Ui.text(this, Ui.px(28), Ui.semibold, Ui.text(dark));
+                st.setText(section);
+                LinearLayout.LayoutParams stl = new LinearLayout.LayoutParams(Ui.WRAP, Ui.WRAP);
+                stl.topMargin = (int) Ui.px(i == 0 ? 32 : 52);
+                page.addView(st, stl);
+            }
+            if (inRow % COLS == 0) {
                 row = new LinearLayout(this);
                 row.setClipChildren(false);
                 LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(Ui.MATCH, Ui.WRAP);
-                rl.topMargin = (int) Ui.px(i == 0 ? 36 : 30);
+                rl.topMargin = (int) Ui.px(first ? 20 : 30);
                 page.addView(row, rl);
             }
             Backgrounds.Option o = opts.get(i);
             LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(w, Ui.WRAP);
-            if (i % COLS != COLS - 1) cl.rightMargin = gap;
+            if (inRow++ % COLS != COLS - 1) cl.rightMargin = gap;
             View tile = tile(o, o.id.equals(current), w, h);
             row.addView(tile, cl);
             if (o.id.equals(focusId) || focus == null) focus = tile.findViewWithTag(o.id);
@@ -182,7 +194,7 @@ public class BackgroundActivity extends Activity {
                     .translationZ(has ? Ui.px(14) : 0).setDuration(180).start();
             if (!has) return;
             // Rola mostrando também o nome embaixo da miniatura.
-            col.requestRectangleOnScreen(new Rect(0, -(int) Ui.px(30), w, h + (int) Ui.px(80)));
+            col.requestRectangleOnScreen(new Rect(0, -(int) Ui.px(80), w, h + (int) Ui.px(80)));
             if (!quiet) Ui.tick(this);
         });
         card.setOnClickListener(v -> {

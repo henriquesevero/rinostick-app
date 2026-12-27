@@ -65,7 +65,7 @@ public class ShelfView extends View {
     }
 
     void loadPhoto(final Context app, final String id) {
-        photo = Backgrounds.cached(id);
+        photo = Backgrounds.cached(app, id);
         if (photo != null) { photoIn = 1f; return; }
         final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
         new Thread(() -> {

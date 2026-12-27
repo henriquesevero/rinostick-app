@@ -14,8 +14,9 @@ final class PhotoTone {
     /** Brilho médio desejado, onde as luzes começam a ser contidas e o teto delas (0..1). */
     static final float MEAN = 0.36f, KNEE = 0.38f, MAX = 0.72f, SAT = 1.12f;
 
-    /** Trata p (w×h, ARGB) no lugar. */
-    static void apply(int[] p, int w, int h) {
+    /** Trata p (w×h, ARGB) no lugar. centerClock: escurece de leve atrás do relógio grande. */
+    static void apply(int[] p, int w, int h, boolean centerClock) {
+        final float oval = centerClock ? 0.30f : 0f;
         // Ganho: aproxima fotos claras (dia) e escuras (noite) do mesmo brilho médio.
         double sum = 0;
         int n = 0;
@@ -43,7 +44,7 @@ final class PhotoTone {
                 float l = luma(r, g, b);
                 // Sombra oval e suave atrás do relógio.
                 float ex = (x / (float) w - 0.5f) / 0.36f;
-                float m = curve[(int) l] * shade * (1f - 0.30f * smooth(1f - (ex * ex + ey * ey)));
+                float m = curve[(int) l] * shade * (1f - oval * smooth(1f - (ex * ex + ey * ey)));
                 seed = seed * 1103515245 + 12345;
                 float noise = ((seed >>> 16) & 255) / 255f; // evita faixas no degradê
                 float grey = l * m * (1f - SAT) + noise;

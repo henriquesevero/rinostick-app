@@ -95,6 +95,11 @@ final class Ui {
         return true;
     }
 
+    /** Relógio pequeno no canto superior direito (true) ou grande no centro (padrão). */
+    static boolean cornerClock(Context c) {
+        return "corner".equals(prefs(c).getString("clock", "center"));
+    }
+
     static String appearanceLabel(String a) {
         if ("light".equals(a)) return "Claro";
         if ("auto".equals(a)) return "Automático";

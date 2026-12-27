@@ -33,6 +33,12 @@ final class Photos {
             {"lower-manhattan-night.jpg", "Lower Manhattan à noite"},
     };
 
+    /** Fundos da NBA (só para a tela inicial, não entram no protetor). */
+    static final String[][] NBA = {
+            {"msg-azul.jpg", "Madison Square Garden, azul"},
+            {"msg-laranja.jpg", "Madison Square Garden, laranja"},
+    };
+
     static final String CREDITS =
             "Fotos de Nova York (Wikimedia Commons):\n"
             + "Central Park — Superbass, CC BY-SA 4.0\n"
@@ -40,6 +46,7 @@ final class Photos {
             + "Lower Manhattan, Hudson Yards, Ponte Queensboro — King of Hearts, CC BY-SA 4.0\n"
             + "Ponte do Brooklyn à noite — Martin St-Amant (S23678), CC BY 3.0\n"
             + "Empire State Building — Dllu, CC BY-SA 4.0\n"
+            + "Madison Square Garden (fundos) — Tzim78, CC BY-SA 4.0\n"
             + "Recortadas e reduzidas para 1920×1080.";
 
     // ------------------------------------------------------------------ modo

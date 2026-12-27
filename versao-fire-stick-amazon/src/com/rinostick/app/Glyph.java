@@ -13,7 +13,7 @@ import android.graphics.drawable.Drawable;
 /** Ícones simples desenhados em código (sem depender de imagens). */
 class Glyph extends Drawable {
 
-    enum Kind { GEAR, POWER, APPEARANCE, SPEAKER, WIFI, BAG, TV, EYE, SORT, RESTORE, CLOSE, PLAY, PAUSE, NEXT, XMARK, SUN, MOON, CLOUD, PARTLY, RAIN, STORM, FOG }
+    enum Kind { GEAR, POWER, APPEARANCE, SPEAKER, WIFI, BAG, TV, EYE, SORT, RESTORE, CLOSE, PLAY, PAUSE, NEXT, XMARK, SUN, MOON, CLOUD, PARTLY, RAIN, STORM, FOG, CLOCK }
 
     Kind kind;
 
@@ -131,6 +131,11 @@ class Glyph extends Drawable {
                 break;
             }
             case SUN: drawSun(c, cx, cy, s * 0.5f); break;
+            case CLOCK:
+                c.drawCircle(cx, cy, s * 0.38f, stroke);
+                c.drawLine(cx, cy, cx, cy - s * 0.22f, stroke);
+                c.drawLine(cx, cy, cx + s * 0.16f, cy + s * 0.08f, stroke);
+                break;
             case MOON: {
                 Path m = new Path();
                 m.addCircle(cx, cy, s * 0.36f, Path.Direction.CW);

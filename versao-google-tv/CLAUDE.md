@@ -39,7 +39,7 @@ Tela inicial (launcher) minimalista no estilo **Apple TV / tvOS** para **Google 
 - Sem as fileiras de recomendações: mostra só os apps instalados, numa grade de **5 por linha** (ícones de 308 px, como no Apple TV; até a v1.5 eram 6 de 256 px).
 - A primeira fileira fica dentro de um "dock" de vidro.
 - Fundo: papel de parede estilo Apple TV (manchas de cor vivas e desfocadas, fixo; padrão desde a v1.7) ou a cor desfocada do app em foco; também grafite, branco suave ou uma foto do protetor, tratada (Ajustes → Fundo abre a tela de escolha; pref `bg`, ver `Backgrounds.java`).
-- Saudação com o nome escolhido em Ajustes, no topo à esquerda; **relógio grande no centro** do espaço livre, com data e clima numa linha abaixo (v1.8).
+- Saudação com o nome escolhido em Ajustes, no topo à esquerda; **relógio grande no centro** do espaço livre, com data e clima numa linha abaixo (v1.8). Em Ajustes → Relógio e data dá para deixar tudo pequeno no canto superior direito (pref `clock` = `center`/`corner`; v1.10).
 - Cartão "Tocando agora" (só Spotify): quando aparece, ocupa o lugar do relógio grande (capa de 200 px).
 - Painel lateral único de Ajustes.
 - Protetor de tela próprio: **fotos de Nova York** (padrão desde a v1.8), fotos enviadas pelo usuário (pelo celular, na rede local) ou a "Aurora" animada.
@@ -87,9 +87,9 @@ O `build.sh install` e os instaladores do kit (`dist/kit-de-instalacao/instalar-
 | `Ui.java` | Fontes Inter, escala `px()` (base 1920 de largura), preferências (`prefs "launcher"`), aparência claro/escuro/auto (escuro das 18h às 6h), paleta, `SoundPool` (só `tick.wav`), diálogos `menu()` (itens com `!` saem em vermelho) e `prompt()` |
 | `Glyph.java` | Ícones desenhados em código. A lista está abaixo da tabela. `kindOverride()` troca o ícone em tempo real |
 | `ShelfView.java` | Fundo: papel de parede `Images.wallpaper()` (padrão) ou cor base + imagem desfocada do app em foco, com cross-fade. Renderiza num bitmap 192×108 ampliado e só redesenha quando algo muda |
-| `Backgrounds.java` | Fundos da tela inicial. Pref `bg` = `apple` (padrão) / `app` / `graphite` (#2B2B2E→#222225) / `white` (#F1EFEB→#E6E3DD) / `nyc:<arquivo>` / `mine:<arquivo>`. Grafite e fotos forçam o tema escuro e o branco força o claro (`forcedDark`, usado por `Ui.isDark`); a opção Aparência só vale para `apple` e `app`. Foto apagada → volta ao `apple`. A foto tratada fica em memória (~8 MB) e é gerada fora da thread da tela |
+| `Backgrounds.java` | Fundos da tela inicial. Pref `bg` = `apple` (padrão) / `app` / `graphite` (#2B2B2E→#222225) / `white` (#F1EFEB→#E6E3DD) / `nyc:<arquivo>` / `nba:<arquivo>` / `mine:<arquivo>`. Grafite e fotos forçam o tema escuro e o branco força o claro (`forcedDark`, usado por `Ui.isDark`); a opção Aparência só vale para `apple` e `app`. Foto apagada → volta ao `apple`. A foto tratada fica em memória (~8 MB) e é gerada fora da thread da tela |
 | `PhotoTone.java` | Tratamento das fotos de fundo (Java puro, roda também no Mac para gerar prévias): foto nítida em 1920×1080, brilho equilibrado, escurecimento gradual atrás da grade e sombra leve atrás do relógio. **Sem desfoque**: a v1.9 desfocava em 960×540 e o usuário achou feio na TV ("imagem esticada"). No modo "só apps" a `ShelfView` escurece mais |
-| `BackgroundActivity.java` | Tela de escolha do fundo: miniaturas em grade de 4; OK aplica na hora, Voltar sai |
+| `BackgroundActivity.java` | Tela de escolha do fundo: miniaturas em grade de 4, por seções (Cores, Nova York, NBA, Minhas fotos); OK aplica na hora, Voltar sai |
 | `Images.java` | Cor dominante, `backdrop()` (desfoque 64×36), `wallpaper()` (papel de parede estilo Apple TV, 96×54: 9 manchas radiais + desfoque; cores vivas aprovadas na v1.7), `boxBlur` |
 | `NowPlayingView.java` | Cartão "Tocando agora" (detalhes abaixo) |
 | `NowPlayingListener.java` | `NotificationListenerService` vazio; só precisa existir e estar habilitado |
@@ -104,7 +104,7 @@ O `build.sh install` e os instaladores do kit (`dist/kit-de-instalacao/instalar-
 | `PhotoShowView.java` | Apresentação de fotos: troca a cada 20 s com cross-fade de 2 s e zoom/deslize lento (Ken Burns, só escala/translação em camada de hardware); relógio grande embaixo à esquerda e legenda à direita. Usada pelo protetor e por "Ver o protetor agora" |
 | `PhotoServer.java` | Servidor HTTP mínimo para enviar fotos do celular/computador: só liga enquanto a janela "Enviar fotos" está aberta em Ajustes, na porta 8080–8089, com código aleatório de 4 letras no endereço (`http://IP:8080/abcd`). A página reduz cada foto para JPEG ≤2560 px **no navegador** (assim funciona com HEIC do iPhone) e envia por `POST /upload` (corpo = JPEG, máx. 20 MB). Também lista, mostra e apaga (`/list`, `/img/<nome>`, `/delete/<nome>`; nomes só `[0-9]+.jpg`). Testado no Mac com `curl` (sem a TV) |
 
-Ícones disponíveis em `Glyph.java`: GEAR, POWER, APPEARANCE, SPEAKER, WIFI, BAG, TV, EYE, SORT, RESTORE, CLOSE, PLAY, PAUSE, NEXT, XMARK, SUN, MOON, CLOUD, PARTLY, RAIN, STORM, FOG.
+Ícones disponíveis em `Glyph.java`: GEAR, POWER, APPEARANCE, SPEAKER, WIFI, BAG, TV, EYE, SORT, RESTORE, CLOSE, PLAY, PAUSE, NEXT, XMARK, SUN, MOON, CLOUD, PARTLY, RAIN, STORM, FOG, CLOCK.
 
 **`MainActivity.java`**
 - Grade `COLS = 5` (`tileW` 308, `gap` 42; aprovado na v1.6), com o card do app = banner da TV (ou gradiente + ícone).
@@ -257,5 +257,6 @@ Veja `dist/LEIA-ME.md` (inclusive "Depuração sem fio") e `dist/kit-de-instalac
   - Capa do álbum desfocada no fundo enquanto toca música.
   - Protetor de tela mostrando a música.
   - Ainda não testado numa TV: protetor de fotos, envio de fotos pelo celular e relógio grande (v1.8).
-  - Ainda não testado em TV nem em emulador: a tela de escolha do fundo e os fundos novos da v1.9 (só compilação e prévia no Mac).
+  - Testados no Fire TV do dono na v1.10: relógio no canto e foto própria como fundo, escolhida pela tela de escolha. Não testados no Google TV.
+  - Fundos da NBA: a arte própria (bola de basquete com as cores do time) foi **rejeitada** ("horrível"); o usuário quer imagens reais. No app público só entram fotos com licença livre (Madison Square Garden, Tzim78, CC BY-SA 4.0). **Logos e wallpapers oficiais são marcas registradas: só na TV do dono** (em `files/photos/`), nunca no repositório.
   - Cards melhores para apps sem banner de TV.
