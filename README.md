@@ -41,7 +41,7 @@ cd versao-fire-stick-amazon   # ou versao-google-tv
 
 ## Baixar
 
-Tudo fica nos *Releases*. Links que sempre trazem a versão mais nova:
+O repositório é privado: é preciso entrar no GitHub com uma conta que tenha acesso. Tudo fica nos *Releases*. Links que sempre trazem a versão mais nova:
 
 | | Kit de instalação (Mac e Windows) | Só o app |
 |---|---|---|

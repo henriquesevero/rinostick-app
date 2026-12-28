@@ -33,10 +33,31 @@ final class Photos {
             {"lower-manhattan-night.jpg", "Lower Manhattan à noite"},
     };
 
-    /** Fundos da NBA (só para a tela inicial, não entram no protetor). */
+    /**
+     * Fundos da NBA (só para a tela inicial, não entram no protetor). Os "time-*"
+     * têm logos registrados e artes sem licença: só para uso pessoal, com o repositório privado.
+     */
     static final String[][] NBA = {
             {"msg-azul.jpg", "Madison Square Garden, azul"},
             {"msg-laranja.jpg", "Madison Square Garden, laranja"},
+            {"time-knicks.jpg", "Knicks"},
+            {"time-knicks-nyk.jpg", "Knicks, emblema NYK"},
+            {"time-knicks-preto.jpg", "Knicks, preto e branco"},
+            {"time-warriors-azul.jpg", "Warriors, azul"},
+            {"time-warriors-amarelo.jpg", "Warriors, amarelo"},
+            {"time-warriors-california.jpg", "Warriors, Califórnia"},
+            {"time-lakers.jpg", "Lakers"},
+            {"time-celtics.jpg", "Celtics"},
+            {"time-bulls.jpg", "Bulls"},
+            {"time-heat.jpg", "Heat"},
+            {"time-nets.jpg", "Nets"},
+            {"time-cavaliers.jpg", "Cavaliers"},
+            {"time-pistons.jpg", "Pistons"},
+            {"time-rockets.jpg", "Rockets"},
+            {"time-pacers.jpg", "Pacers"},
+            {"time-grizzlies.jpg", "Grizzlies"},
+            {"time-thunder.jpg", "Thunder"},
+            {"time-kings.jpg", "Kings"},
     };
 
     static final String CREDITS =
